@@ -257,17 +257,17 @@ export const CRAFTING_RECIPES: { [itemId: string]: { [resourceId: string]: numbe
     
     'bed': { 'refined_wood': 10, 'wool': 3 },
     'torch': { 'refined_wood': 1, 'coal': 1 },
-    'shield': { 'iron_ingot': 10, 'refined_wood': 5 },
+    'shield': { 'iron_ingot': 1, 'refined_wood': 10 },
     'bow': { 'refined_wood': 15 },
     'arrow': { 'refined_wood': 1, 'stone': 1 }, // Yields 4 arrows
     'tnt': { 'coal': 4, 'stone': 5 },
 
-    'wood_block': { 'refined_wood': 2 },
-    'stone_block': { 'stone': 2 },
-    'iron_block': { 'iron_ingot': 2 },
-    'gold_block': { 'gold_ingot': 2 },
-    'diamond_block': { 'diamond': 2 },
-    'ruby_block': { 'ruby': 2 },
+    'wood_block': { 'refined_wood': 4 },
+    'stone_block': { 'stone': 4 },
+    'iron_block': { 'iron_ingot': 4 },
+    'gold_block': { 'gold_ingot': 4 },
+    'diamond_block': { 'diamond': 4 },
+    'ruby_block': { 'ruby': 4 },
 
     'wood_door': { 'refined_wood': 6 },
     'iron_door': { 'iron_ingot': 6 },
@@ -286,12 +286,12 @@ export const CRAFTING_RECIPES: { [itemId: string]: { [resourceId: string]: numbe
     'axe_diamond': { 'wood': 2, 'diamond': 10 },
     'axe_ruby': { 'wood': 2, 'ruby': 15 },
     
-    'sword_wood': { 'wood': 2, 'refined_wood': 10 },
-    'sword_stone': { 'wood': 2, 'stone': 10 },
-    'sword_iron': { 'wood': 2, 'iron_ingot': 10 },
-    'sword_gold': { 'wood': 2, 'gold_ingot': 10 },
-    'sword_diamond': { 'wood': 2, 'diamond': 10 },
-    'sword_ruby': { 'wood': 2, 'ruby': 15 },
+    'sword_wood': { 'refined_wood': 2, 'wood': 3 },
+    'sword_stone': { 'refined_wood': 2, 'stone': 3 },
+    'sword_iron': { 'refined_wood': 2, 'iron_ingot': 3 },
+    'sword_gold': { 'refined_wood': 2, 'gold_ingot': 3 },
+    'sword_diamond': { 'refined_wood': 2, 'diamond': 3 },
+    'sword_ruby': { 'refined_wood': 2, 'ruby': 3 },
     
     'pistol': { 'iron_ingot': 10, 'gold_ingot': 1 },
     'rifle': { 'gold_ingot': 5, 'iron_ingot': 5 },
@@ -417,6 +417,8 @@ export const translations: { [lang in Language]: { [key: string]: string } } = {
         cow: 'Cow',
         chicken: 'Chicken',
         sheep: 'Sheep',
+        mobileMode: 'Mobile Mode',
+        split: 'Split',
     },
     [Language.PT]: {
         play: 'Jogar',
@@ -518,5 +520,7 @@ export const translations: { [lang in Language]: { [key: string]: string } } = {
         cow: 'Vaca',
         chicken: 'Galinha',
         sheep: 'Ovelha',
+        mobileMode: 'Modo Mobile',
+        split: 'Dividir',
     }
 };

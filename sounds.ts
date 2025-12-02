@@ -2,21 +2,21 @@
 
 export const SOUNDS = {
   // UI
-  UI_CLICK: 'https://www.myinstants.com/media/sounds/minecraft-click.mp3',
-  UI_OPEN: 'https://storage.googleapis.com/v-editor-sfx-assets/ui_open.mp3',
-  UI_CLOSE: 'https://storage.googleapis.com/v-editor-sfx-assets/ui_close.mp3',
+  UI_CLICK: 'https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3',
+  UI_OPEN: 'https://assets.mixkit.co/active_storage/sfx/2573/2573-preview.mp3',
+  UI_CLOSE: 'https://assets.mixkit.co/active_storage/sfx/2572/2572-preview.mp3',
   
   // Player
   PLAYER_FOOTSTEP_GRASS: 'https://www.myinstants.com/media/sounds/minecraft-grass-walking-sound-effect.mp3',
   PLAYER_FOOTSTEP_STONE: 'https://storage.googleapis.com/v-editor-sfx-assets/footstep_stone.mp3',
   PLAYER_FOOTSTEP_SAND: 'https://storage.googleapis.com/v-editor-sfx-assets/footstep_sand.mp3',
   PLAYER_FOOTSTEP_SNOW: 'https://storage.googleapis.com/v-editor-sfx-assets/footstep_snow.mp3',
-  PLAYER_SWIM: 'https://storage.googleapis.com/v-editor-sfx-assets/player_swim.mp3',
+  PLAYER_SWIM: 'https://assets.mixkit.co/active_storage/sfx/2042/2042-preview.mp3',
   PLAYER_ATTACK_SWORD: 'https://www.myinstants.com/media/sounds/minecraft-sword-swing.mp3',
   PLAYER_ATTACK_GUN: 'https://storage.googleapis.com/v-editor-sfx-assets/player_attack_gun.mp3',
   PLAYER_HURT: 'https://www.myinstants.com/media/sounds/minecraft-damage-oof.mp3',
   PLAYER_DEATH: 'https://storage.googleapis.com/v-editor-sfx-assets/player_death.mp3',
-  PLAYER_EAT: 'https://www.myinstants.com/media/sounds/minecraft-eating-sound.mp3',
+  PLAYER_EAT: 'https://assets.mixkit.co/active_storage/sfx/2513/2513-preview.mp3',
 
   // World
   ITEM_PICKUP: 'https://storage.googleapis.com/v-editor-sfx-assets/item_pickup.mp3',
@@ -40,12 +40,12 @@ export const SOUNDS = {
   EXPLOSION: 'https://storage.googleapis.com/v-editor-sfx-assets/explosion.mp3',
 
   // Ambiance
-  AMBIENT_PLAINS_DAY: 'https://storage.googleapis.com/v-editor-sfx-assets/ambient_plains_day.mp3',
+  AMBIENT_PLAINS_DAY: 'https://assets.mixkit.co/active_storage/sfx/1118/1118-preview.mp3',
   AMBIENT_FOREST_DAY: 'https://storage.googleapis.com/v-editor-sfx-assets/ambient_forest_day.mp3',
   AMBIENT_DESERT_DAY: 'https://storage.googleapis.com/v-editor-sfx-assets/ambient_desert_day.mp3',
   AMBIENT_SNOW_DAY: 'https://storage.googleapis.com/v-editor-sfx-assets/ambient_snow_day.mp3',
   AMBIENT_LAVA: 'https://storage.googleapis.com/v-editor-sfx-assets/ambient_lava.mp3',
-  AMBIENT_WATER: 'https://storage.googleapis.com/v-editor-sfx-assets/ambient_water.mp3',
+  AMBIENT_WATER: 'https://assets.mixkit.co/active_storage/sfx/1125/1125-preview.mp3',
   AMBIENT_NIGHT: 'https://storage.googleapis.com/v-editor-sfx-assets/ambient_night.mp3',
   AMBIENT_RUBY: 'https://storage.googleapis.com/v-editor-sfx-assets/ambient_ruby.mp3',
   RAIN: 'https://storage.googleapis.com/v-editor-sfx-assets/rain.mp3',
@@ -58,7 +58,7 @@ export const SOUNDS = {
   BOSS_DEATH: 'https://storage.googleapis.com/v-editor-sfx-assets/boss_death.mp3',
   ANIMAL_PIG: 'https://storage.googleapis.com/v-editor-sfx-assets/animal_pig.mp3',
   ANIMAL_COW: 'https://storage.googleapis.com/v-editor-sfx-assets/animal_cow.mp3',
-  ANIMAL_SHEEP: 'https://storage.googleapis.com/v-editor-sfx-assets/animal_sheep.mp3',
+  ANIMAL_SHEEP: 'https://assets.mixkit.co/active_storage/sfx/107/107-preview.mp3',
   DOG_BARK: 'https://storage.googleapis.com/v-editor-sfx-assets/dog_bark.mp3',
   DOG_ATTACK: 'https://storage.googleapis.com/v-editor-sfx-assets/dog_attack.mp3',
 

@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { GameState, ResourceType, ToolTier, ZombieType, Language, AnimalType, Biome, NPCType, ZombieState, DogState, Enchantment } from './types';
 import type { Player, ResourceNode, Zombie, Projectile, InventorySlot, Item, Tool, CollectingState, Building, Armor, Animal, ItemDrop, Consumable, Portal, Particle, NPC, Quest, TamingState, Dog, EnchantmentOption, ItemEnchantment, Explosion } from './types';
@@ -128,6 +129,9 @@ const App: React.FC = () => {
   const [activeNPC, setActiveNPC] = useState<NPC | null>(null);
   const [isNearReturnPortal, setIsNearReturnPortal] = useState(false);
   const [showSleepConfirm, setShowSleepConfirm] = useState(false);
+  
+  // Mobile Mode State
+  const [isMobileMode, setIsMobileMode] = useState(false);
 
   // Save/Load State
   const [saveExists, setSaveExists] = useState(false);
@@ -159,6 +163,14 @@ const App: React.FC = () => {
     x: player.x - window.innerWidth / 2,
     y: player.y - window.innerHeight / 2
   };
+
+  const handleMobileInput = useCallback((key: string, pressed: boolean) => {
+      keysPressed[key.toLowerCase()] = pressed;
+  }, [keysPressed]);
+
+  const toggleCreativeMode = useCallback(() => {
+      setCreativeMode(c => !c);
+  }, []);
   
   const generateResources = useCallback((dimension: 'OVERWORLD' | 'RUBY') => {
     const newResources: ResourceNode[] = [];
@@ -1626,9 +1638,7 @@ const handleExplosion = useCallback((x: number, y: number, radius: number, damag
         });
     });
     
-    // FIX: Refactored interaction logic to fix a 'never' type error and incorrect control flow.
-    // The previous structure had an unreachable 'else' block. The new structure correctly
-    // distinguishes between instant actions and hold-to-interact actions.
+    // Interaction Logic (E key)
     if (keysPressed['e']) {
         let closestInteractable: ResourceNode | Building | Portal | NPC | Dog | null = null;
         let minDistance = 100;
@@ -1644,10 +1654,9 @@ const handleExplosion = useCallback((x: number, y: number, radius: number, damag
         });
 
         const activeItem = player.inventory[player.activeSlot]?.item;
+        let instantActionTaken = false;
 
         if (closestInteractable) {
-            let instantActionTaken = false;
-
             // --- Priority 1: Instant actions ---
             if ('type' in closestInteractable) {
                 const interactable = closestInteractable as Building | Portal; // Help TS narrow the type
@@ -1708,10 +1717,9 @@ const handleExplosion = useCallback((x: number, y: number, radius: number, damag
 
             if (instantActionTaken) {
                 keysPressed['e'] = false; // Consume keypress to prevent other actions
-            }
-
-            // --- Priority 2: Hold-to-interact actions ---
-            if (keysPressed['e']) {
+                setCollectingState(null); // Ensure collecting stops on instant interaction
+            } else {
+                 // --- Priority 2: Hold-to-interact actions ---
                 if ('ownerId' in closestInteractable) { // Taming a wild dog
                     const dog = closestInteractable;
                     if (dog.state === DogState.WILD && (activeItem?.id === 'food' || activeItem?.id === 'cooked_meat')) {
@@ -1744,99 +1752,99 @@ const handleExplosion = useCallback((x: number, y: number, radius: number, damag
                             const collectedItem = ITEMS[nodeToDestroy.type.toLowerCase()];
                             if(collectedItem) addToInventory(collectedItem, 1);
                         }
-                        return;
-                    }
-                    
-                    let baseTime = 5000;
-                    let collectSpeedMultiplier = 1;
-                    let canCollect = false;
-                    let itemToGive: Item | null = null;
-                    let amountToGive = 1;
+                    } else {
+                        let baseTime = 5000;
+                        let collectSpeedMultiplier = 1;
+                        let canCollect = false;
+                        let itemToGive: Item | null = null;
+                        let amountToGive = 1;
 
-                    if ('respawnTimer' in closestNode) { // It's a ResourceNode
-                        const node = closestNode;
-                        const dropId = node.type === ResourceType.IRON ? 'iron_ore' : node.type === ResourceType.GOLD ? 'gold_ore' : node.type.toLowerCase();
-                        itemToGive = ITEMS[dropId];
-                        amountToGive = node.type === ResourceType.WOOD ? 2 : 1; 
-                        const activeTool = player.tool;
-                        let currentTier = ToolTier.HAND;
-                        
-                        if (activeTool?.type === 'tool' && activeTool.toolType) {
-                             if (node.type === ResourceType.WOOD && activeTool.toolType === 'axe') {
-                                currentTier = activeTool.tier;
-                                collectSpeedMultiplier = activeTool.collectSpeed ?? 1;
-                            } else if (node.type !== ResourceType.WOOD && activeTool.toolType === 'pickaxe') {
-                                currentTier = activeTool.tier;
-                                collectSpeedMultiplier = activeTool.collectSpeed ?? 1;
-                                const efficiency = activeTool.enchantments?.find(e => e.type === Enchantment.EFFICIENCY);
-                                if (efficiency) {
-                                    collectSpeedMultiplier *= (1 + efficiency.level * 0.2);
+                        if ('respawnTimer' in closestNode) { // It's a ResourceNode
+                            const node = closestNode;
+                            const dropId = node.type === ResourceType.IRON ? 'iron_ore' : node.type === ResourceType.GOLD ? 'gold_ore' : node.type.toLowerCase();
+                            itemToGive = ITEMS[dropId];
+                            amountToGive = node.type === ResourceType.WOOD ? 2 : 1; 
+                            const activeTool = player.tool;
+                            let currentTier = ToolTier.HAND;
+                            
+                            if (activeTool?.type === 'tool' && activeTool.toolType) {
+                                 if (node.type === ResourceType.WOOD && activeTool.toolType === 'axe') {
+                                    currentTier = activeTool.tier;
+                                    collectSpeedMultiplier = activeTool.collectSpeed ?? 1;
+                                } else if (node.type !== ResourceType.WOOD && activeTool.toolType === 'pickaxe') {
+                                    currentTier = activeTool.tier;
+                                    collectSpeedMultiplier = activeTool.collectSpeed ?? 1;
+                                    const efficiency = activeTool.enchantments?.find(e => e.type === Enchantment.EFFICIENCY);
+                                    if (efficiency) {
+                                        collectSpeedMultiplier *= (1 + efficiency.level * 0.2);
+                                    }
                                 }
                             }
-                        }
-                        const requiredTier = RESOURCE_DATA[node.type].requiredTier;
-                        if (currentTier >= requiredTier) {
-                            canCollect = true;
-                            baseTime = RESOURCE_DATA[node.type].baseCollectTime;
-                        }
-                    } else if ('type' in closestNode && ['workbench', 'chest', 'furnace', 'enchanting_table'].includes(closestNode.type as string)) { // It's a building
-                        canCollect = true;
-                        itemToGive = ITEMS[closestNode.type as 'workbench' | 'chest' | 'furnace' | 'enchanting_table'];
-                        baseTime = 3000;
-                    }
-                    
-                    if (canCollect) {
-                        if (!collectingState || collectingState.nodeId !== closestNode.id) {
-                            setCollectingState({ nodeId: closestNode.id, progress: 0 });
-                        } else {
-                            const progressIncrement = (dt / (baseTime / collectSpeedMultiplier));
-                            const newProgress = collectingState.progress + progressIncrement;
-                            if (newProgress >= 1) {
-                                 if(itemToGive) addToInventory(itemToGive, amountToGive);
-
-                                 setPlayer(p => {
-                                    const newTool = p.tool ? { ...p.tool } : null;
-                                    if(newTool?.durability !== undefined) {
-                                        let durabilityLoss = 1;
-                                        const unbreaking = newTool.enchantments?.find(e => e.type === Enchantment.UNBREAKING);
-                                        if (unbreaking && Math.random() < 1 - (1 / (unbreaking.level + 1))) {
-                                            durabilityLoss = 0;
-                                        }
-
-                                        if (durabilityLoss > 0) {
-                                            newTool.durability -= 1;
-                                            if (newTool.durability <= 0) {
-                                                playSound(SOUNDS.ITEM_BREAK);
-                                                return { ...p, tool: null };
-                                            }
-                                        }
-                                        return { ...p, tool: newTool };
-                                    }
-                                    return p;
-                                 });
-                                 
-                                 const nodeToDestroy = closestNode;
-                                 if ('respawnTimer' in nodeToDestroy) {
-                                    if (nodeToDestroy.type === ResourceType.WOOD) playSound(SOUNDS.COLLECT_WOOD); else playSound(SOUNDS.COLLECT_STONE);
-                                    setResources(res => res.filter(r => r.id !== nodeToDestroy.id));
-                                    setDestroyedResources(d => [...d, {...(nodeToDestroy as ResourceNode), respawnTimer: RESOURCE_RESPAWN_MS}])
-                                 } else if ('type' in nodeToDestroy) {
-                                     playSound(SOUNDS.COLLECT_WOOD);
-                                     setBuildings(b => b.filter(b => b.id !== nodeToDestroy.id));
-                                 }
-
-                                 setCollectingState(null);
-                            } else {
-                                 setCollectingState(cs => cs ? { ...cs, progress: newProgress } : null);
+                            const requiredTier = RESOURCE_DATA[node.type].requiredTier;
+                            if (currentTier >= requiredTier) {
+                                canCollect = true;
+                                baseTime = RESOURCE_DATA[node.type].baseCollectTime;
                             }
+                        } else if ('type' in closestNode && ['workbench', 'chest', 'furnace', 'enchanting_table'].includes(closestNode.type as string)) { // It's a building
+                            canCollect = true;
+                            itemToGive = ITEMS[closestNode.type as 'workbench' | 'chest' | 'furnace' | 'enchanting_table'];
+                            baseTime = 3000;
                         }
-                    } else {
-                        setCollectingState(null);
+                        
+                        if (canCollect) {
+                            if (!collectingState || collectingState.nodeId !== closestNode.id) {
+                                setCollectingState({ nodeId: closestNode.id, progress: 0 });
+                            } else {
+                                const progressIncrement = (dt / (baseTime / collectSpeedMultiplier));
+                                const newProgress = collectingState.progress + progressIncrement;
+                                if (newProgress >= 1) {
+                                     if(itemToGive) addToInventory(itemToGive, amountToGive);
+
+                                     setPlayer(p => {
+                                        const newTool = p.tool ? { ...p.tool } : null;
+                                        if(newTool?.durability !== undefined) {
+                                            let durabilityLoss = 1;
+                                            const unbreaking = newTool.enchantments?.find(e => e.type === Enchantment.UNBREAKING);
+                                            if (unbreaking && Math.random() < 1 - (1 / (unbreaking.level + 1))) {
+                                                durabilityLoss = 0;
+                                            }
+
+                                            if (durabilityLoss > 0) {
+                                                newTool.durability -= 1;
+                                                if (newTool.durability <= 0) {
+                                                    playSound(SOUNDS.ITEM_BREAK);
+                                                    return { ...p, tool: null };
+                                                }
+                                            }
+                                            return { ...p, tool: newTool };
+                                        }
+                                        return p;
+                                     });
+                                     
+                                     const nodeToDestroy = closestNode;
+                                     if ('respawnTimer' in nodeToDestroy) {
+                                        if (nodeToDestroy.type === ResourceType.WOOD) playSound(SOUNDS.COLLECT_WOOD); else playSound(SOUNDS.COLLECT_STONE);
+                                        setResources(res => res.filter(r => r.id !== nodeToDestroy.id));
+                                        setDestroyedResources(d => [...d, {...(nodeToDestroy as ResourceNode), respawnTimer: RESOURCE_RESPAWN_MS}])
+                                     } else if ('type' in nodeToDestroy) {
+                                         playSound(SOUNDS.COLLECT_WOOD);
+                                         setBuildings(b => b.filter(b => b.id !== nodeToDestroy.id));
+                                     }
+
+                                     setCollectingState(null);
+                                } else {
+                                     setCollectingState(cs => cs ? { ...cs, progress: newProgress } : null);
+                                }
+                            }
+                        } else {
+                            setCollectingState(null);
+                        }
                     }
                 }
             }
         } else if (activeItem && ['workbench', 'chest', 'bed', 'furnace', 'enchanting_table', 'tnt'].includes(activeItem.id)) {
             // Priority 3: Place block if nothing else to do
+            // NOTE: Z is primary placement key, E acts as secondary/interaction placement for these specific blocks in the logic
             const angle = Math.atan2(mousePos.y - window.innerHeight / 2, mousePos.x - window.innerWidth / 2);
             const placementDist = TILE_SIZE * 1.5;
             const targetX = player.x + Math.cos(angle) * placementDist;
@@ -2553,7 +2561,34 @@ const handleExplosion = useCallback((x: number, y: number, radius: number, damag
             const sharpness = weapon?.enchantments?.find(e => e.type === Enchantment.SHARPNESS);
             if(sharpness) damage += sharpness.level * 4;
 
-            const angle = Math.atan2(mousePos.y - window.innerHeight / 2, mousePos.x - window.innerWidth / 2);
+            // Auto-aim Logic
+            let angle = Math.atan2(mousePos.y - window.innerHeight / 2, mousePos.x - window.innerWidth / 2);
+            let closestDist = Infinity;
+            let targetFound = false;
+            const range = 1000;
+
+            zombies.forEach(z => {
+                const dist = Math.hypot(z.x - p.x, z.y - p.y);
+                if (dist < range && dist < closestDist) {
+                    closestDist = dist;
+                    angle = Math.atan2(z.y - p.y, z.x - p.x);
+                    targetFound = true;
+                }
+            });
+            
+            if (!targetFound) {
+                 // Fallback to dogs if hostile
+                 dogs.forEach(d => {
+                     if (d.state === DogState.HOSTILE) {
+                         const dist = Math.hypot(d.x - p.x, d.y - p.y);
+                         if (dist < range && dist < closestDist) {
+                            closestDist = dist;
+                            angle = Math.atan2(d.y - p.y, d.x - p.x);
+                         }
+                     }
+                 });
+            }
+
             const projectileSpawnOffset = newPlayerState.size / 2 + 10;
             const startX = newPlayerState.x + Math.cos(angle) * projectileSpawnOffset;
             const startY = newPlayerState.y + Math.sin(angle) * projectileSpawnOffset;
@@ -2942,6 +2977,11 @@ const handleExplosion = useCallback((x: number, y: number, radius: number, damag
         setTimeInCycle={setTimeInCycle}
         setIsRaining={setIsRaining}
         mousePos={mousePos}
+        isMobileMode={isMobileMode}
+        setIsMobileMode={setIsMobileMode}
+        handleMobileInput={handleMobileInput}
+        handleAttack={handleAttack}
+        toggleCreativeMode={toggleCreativeMode}
       />
     </div>
   );
